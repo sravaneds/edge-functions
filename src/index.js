@@ -15,6 +15,7 @@ governing permissions and limitations under the License.
 import * as response from './lib/response.js';
 import { log } from './lib/log.js';
 import { weatherHandler } from "./weather.js";
+import { geoPersonalizationHandler } from './geo-personalization.js';
 
 addEventListener("fetch", (event) => event.respondWith(handleRequest(event)));
 
@@ -32,6 +33,8 @@ async function handleRequest(event) {
       finalResponse = new Response("Hello World from the edge!", { status: 200 });
     } else if (url.pathname === "/weather" && req.method === "GET") {
       finalResponse = await weatherHandler(req, event.client);
+    } else if (url.pathname === "/geo-personalization" && req.method === "GET") {
+      finalResponse = await geoPersonalizationHandler(req, event.client);
     } else {
       finalResponse = response.notFound();
     }

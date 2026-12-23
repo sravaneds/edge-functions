@@ -12,6 +12,7 @@ governing permissions and limitations under the License.
 
 import assert from 'assert';
 import * as response from '../src/lib/response.js';
+import { getGeoPersonalizedContent } from '../src/lib/geo-content.js';
 
 describe('Test response functions', function () {
     describe('response.notFound', function () {
@@ -25,5 +26,31 @@ describe('Test response functions', function () {
             const resp = response.error();
             assert.equal(resp.status, 500);
         });
+    });
+});
+
+describe('Geo-personalized content', function () {
+    it('returns only Indian places and offers for India', function () {
+        const content = getGeoPersonalizedContent('IN');
+
+        assert.equal(content.region, 'India');
+        assert(content.places.every((place) => /India|Agra|Kerala|Jaipur/.test(place)));
+        assert(content.offers.every((offer) => /India|domestic/.test(offer)));
+    });
+
+    it('groups European country codes into European content', function () {
+        const content = getGeoPersonalizedContent('fr');
+
+        assert.equal(content.countryCode, 'FR');
+        assert.equal(content.region, 'Europe');
+        assert(content.places.every((place) => /Paris|Rome|Amsterdam/.test(place)));
+    });
+
+    it('does not return another region content for unsupported countries', function () {
+        const content = getGeoPersonalizedContent('JP');
+
+        assert.equal(content.region, 'Unsupported');
+        assert.deepEqual(content.places, []);
+        assert.deepEqual(content.offers, []);
     });
 });
